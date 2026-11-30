@@ -79,4 +79,14 @@ class StringExtensionsTest {
         assertEquals(1, "abcd".adjustIndex(5))
         assertEquals(1, "abcd".adjustIndex(9))
     }
+
+    @Test
+    fun replaceOneTest() {
+        assertEquals(listOf("cba", "abc"), "aba".replaceOne("a", "c"))
+    }
+
+    @Test
+    fun replaceAllTest() {
+        assertEquals("hello hello" to 2, "hi hi".replaceAll("hi", "hello"))
+    }
 }

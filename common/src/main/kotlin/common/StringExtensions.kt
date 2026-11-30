@@ -2,6 +2,15 @@ package common
 
 import java.util.*
 
+/**
+ * Swaps characters at two indexes.
+ *
+ * Example: `"abcd".swapAtIndex(0, 3)` returns `"dbca"`.
+ *
+ * @param idx1 index of the first character
+ * @param idx2 index of the second character
+ * @return the string with the characters swapped
+ */
 fun String.swapAtIndex(idx1: Int, idx2: Int): String {
     require(idx1 >= 0 && idx1 < this.length)
     require(idx2 >= 0 && idx2 < this.length)
@@ -15,6 +24,15 @@ fun String.swapAtIndex(idx1: Int, idx2: Int): String {
     }
 }
 
+/**
+ * Swaps the first occurrences of two characters.
+ *
+ * Example: `"abcd".swapFirstLetters('b', 'd')` returns `"adcb"`.
+ *
+ * @param ch1 first character
+ * @param ch2 second character
+ * @return the string with the characters swapped
+ */
 fun String.swapFirstLetters(ch1: Char, ch2: Char): String {
     val fromIdx = this.indexOf(ch1)
     val toIdx = this.indexOf(ch2)
@@ -29,6 +47,14 @@ fun String.swapFirstLetters(ch1: Char, ch2: Char): String {
     }
 }
 
+/**
+ * Rotates the string right.
+ *
+ * Example: `"abcd".shiftRight(1)` returns `"dabc"`.
+ *
+ * @param offset number of positions to rotate
+ * @return the rotated string
+ */
 fun String.shiftRight(offset: Int): String {
     require(offset >= 0)
     return when (offset) {
@@ -37,6 +63,14 @@ fun String.shiftRight(offset: Int): String {
     }
 }
 
+/**
+ * Rotates the string left.
+ *
+ * Example: `"abcd".shiftLeft(1)` returns `"bcda"`.
+ *
+ * @param offset number of positions to rotate
+ * @return the rotated string
+ */
 fun String.shiftLeft(offset: Int): String {
     require(offset >= 0)
     return when (offset) {
@@ -47,6 +81,15 @@ fun String.shiftLeft(offset: Int): String {
     }
 }
 
+/**
+ * Reverses a substring.
+ *
+ * Example: `"abcd".reverse(1, 2)` returns `"acbd"`.
+ *
+ * @param fromIdx first index to reverse
+ * @param toIdx last index to reverse
+ * @return the string with the substring reversed
+ */
 fun String.reverse(fromIdx: Int, toIdx: Int): String {
     require(fromIdx >= 0 && fromIdx < this.length)
     require(toIdx >= 0 && toIdx < this.length)
@@ -55,6 +98,15 @@ fun String.reverse(fromIdx: Int, toIdx: Int): String {
     return this.substring(0, fromIdx) + this.substring(fromIdx, toIdx + 1).reversed() + this.substring(toIdx + 1)
 }
 
+/**
+ * Moves a character to another index.
+ *
+ * Example: `"abcd".move(0, 3)` returns `"bcda"`.
+ *
+ * @param fromIdx index of the character to move
+ * @param toIdx destination index
+ * @return the string with the character moved
+ */
 fun String.move(fromIdx: Int, toIdx: Int): String {
     require(fromIdx >= 0 && fromIdx < this.length)
     require(toIdx >= 0 && toIdx < this.length)
@@ -66,6 +118,14 @@ fun String.move(fromIdx: Int, toIdx: Int): String {
     }
 }
 
+/**
+ * Adjusts an index into this string's circular index range.
+ *
+ * Example: `"abcd".adjustIndex(-1)` returns `3`.
+ *
+ * @param idx index to adjust
+ * @return an index between zero and the string length minus one
+ */
 fun String.adjustIndex(idx: Int): Int {
     if (idx >= 0 && idx < this.length) {
         return idx
@@ -79,6 +139,15 @@ fun String.adjustIndex(idx: Int): Int {
     }
 }
 
+/**
+ * Replaces each occurrence independently.
+ *
+ * Example: `"aba".replaceOne("a", "c")` returns `["cba", "abc"]`.
+ *
+ * @param from text to replace
+ * @param to replacement text
+ * @return one result string for each occurrence
+ */
 fun String.replaceOne(from: String, to: String): List<String> {
     var startIdx = 0
     val results = LinkedList<String>()
@@ -94,6 +163,15 @@ fun String.replaceOne(from: String, to: String): List<String> {
     return results
 }
 
+/**
+ * Replaces all occurrences repeatedly.
+ *
+ * Example: `"hi hi".replaceAll("hi", "hello")` returns `("hello hello", 2)`.
+ *
+ * @param from text to replace
+ * @param to replacement text
+ * @return the final string and the number of replacements
+ */
 fun String.replaceAll(from: String, to: String): Pair<String, Int> {
     var currentString = this
     var count = 0
