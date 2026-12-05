@@ -30,8 +30,7 @@ class SolutionDay07 : BaseSolution() {
 
         fun isPossible(operatorTypes: CharArray): Boolean {
             val allVariations = LinkedList<CharArray>()
-            val item = CharArray(parts.size - 1)
-            Combinatorics.variationsWithRepetition(allVariations, operatorTypes, item)
+            Combinatorics.variationsWithRepetition(allVariations, operatorTypes, parts.size - 1)
 
             for (operators in allVariations) {
                 var i = 0
