@@ -29,6 +29,8 @@ data class Position(val x: Int, val y: Int) : Comparable<Position> {
 
     fun shift(xShift: Int, yShift: Int) = Position(x + xShift, y + yShift)
 
+    fun shift(xyShift: Pair<Int, Int>) = Position(x + xyShift.first, y + xyShift.second)
+
     fun next(direction: Direction) = when (direction) {
         Direction.N -> n()
         Direction.S -> s()
