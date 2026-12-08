@@ -71,6 +71,10 @@ fun Long.divisors(): Sequence<Long> = sequence {
     }
 }
 
+fun Long.sumFromOne(): Long {
+    return if (this % 2L == 0L) (this + 1L) * (this / 2L) else this * (this + 1L) / 2L
+}
+
 private fun power(base: Long, exponent: Int): Long {
     var result: Long = 1
     repeat(exponent) {
