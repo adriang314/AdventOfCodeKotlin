@@ -96,8 +96,11 @@ data class DirectedPosition(
     val position: Position,
 )
 
-enum class Direction {
-    W, E, N, S;
+enum class Direction(val index: Int, val mask: Int) {
+    N(0, 0b0001),
+    E(1, 0b0010),
+    S(2, 0b0100),
+    W(3, 0b1000);
 
     fun turnsTo(direction: Direction): Int {
         if (direction == this)
@@ -110,7 +113,7 @@ enum class Direction {
         }
     }
 
-    fun turnBack() = when(this) {
+    fun turnBack() = when (this) {
         N -> S
         W -> E
         S -> N
@@ -132,6 +135,8 @@ enum class Direction {
     }
 
     companion object {
+        val all = entries.sortedBy { it.index }
+
         fun from(c: Char) = when (c) {
             '>', 'E', 'e' -> E
             '<', 'W', 'w' -> W

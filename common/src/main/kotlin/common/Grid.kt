@@ -78,14 +78,49 @@ abstract class Cell<T : Cell<T>>(val position: Position, var value: Char) {
     @Suppress("UNCHECKED_CAST")
     private fun current() = this as T
 
+    override fun toString(): String {
+        return "$value($position)"
+    }
+
+    /**
+     * Unique index inside parent grid assigned by Grid during initialization.
+     */
+    var index: Int = -1
+        internal set
+
+    var nIndex: Int? = null
+        internal set
+    var sIndex: Int? = null
+        internal set
+    var eIndex: Int? = null
+        internal set
+    var wIndex: Int? = null
+        internal set
+    var nwIndex: Int? = null
+        internal set
+    var neIndex: Int? = null
+        internal set
+    var swIndex: Int? = null
+        internal set
+    var seIndex: Int? = null
+        internal set
+
     var n: T? = null
+        internal set
     var s: T? = null
+        internal set
     var e: T? = null
+        internal set
     var w: T? = null
+        internal set
     var nw: T? = null
+        internal set
     var ne: T? = null
+        internal set
     var sw: T? = null
+        internal set
     var se: T? = null
+        internal set
 
     open fun canGoN() = n != null
     open fun canGoNW() = nw != null
@@ -100,6 +135,14 @@ abstract class Cell<T : Cell<T>>(val position: Position, var value: Char) {
      * Gets parent grid
      */
     lateinit var grid: Grid<T>
+
+    fun neighbourIndex(direction: Direction): Int? =
+        when (direction) {
+            Direction.N -> nIndex
+            Direction.E -> eIndex
+            Direction.S -> sIndex
+            Direction.W -> wIndex
+        }
 
     /**
      * Return N, E, S, W neighbours filtered by can go function
@@ -120,6 +163,13 @@ abstract class Cell<T : Cell<T>>(val position: Position, var value: Char) {
         if (canGoS()) Pair(Direction.S, s!!) else null,
         if (canGoW()) Pair(Direction.W, w!!) else null,
     )
+
+    inline fun forEachNeighbour(action: (Direction, T) -> Unit) {
+        n?.let { action(Direction.N, it) }
+        e?.let { action(Direction.E, it) }
+        s?.let { action(Direction.S, it) }
+        w?.let { action(Direction.W, it) }
+    }
 
     /**
      * Returns the Manhattan distance between this cell and the other one
@@ -322,7 +372,7 @@ abstract class Cell<T : Cell<T>>(val position: Position, var value: Char) {
  * @param builder builder used to create grid
  * @param cellFactory method to create cell object
  */
-class Grid<T : Cell<T>>(builder: Builder, cellFactory: (Char, Position) -> T) {
+open class Grid<T : Cell<T>>(builder: Builder, cellFactory: (Char, Position) -> T) {
     constructor(input: String, cellFactory: (Char, Position) -> T) :
             this(input.lines().let {
                 val lines = input.lines().map { it.toList() }
@@ -332,7 +382,9 @@ class Grid<T : Cell<T>>(builder: Builder, cellFactory: (Char, Position) -> T) {
             }, cellFactory)
 
     private val cellMap: Map<Position, T> = buildCells(builder, cellFactory)
+    val cellList: List<T> = cellMap.values.sortedBy { it.index }
     val cells = cellMap.values
+    val size = cells.size
     var height = builder.yRange.length()
     var width = builder.xRange.length()
 
@@ -347,11 +399,14 @@ class Grid<T : Cell<T>>(builder: Builder, cellFactory: (Char, Position) -> T) {
 //   |
 //   |
 //   v
+
+        var index = 0
         for (y in builder.yRange) {
             for (x in builder.xRange) {
                 val position = Position(x, y)
                 val name = builder.valueOnPosition(position)
                 val cell = cellFactory(name, position)
+                cell.index = index++
                 cell.grid = this
                 tempCells[position] = cell
             }
@@ -366,6 +421,15 @@ class Grid<T : Cell<T>>(builder: Builder, cellFactory: (Char, Position) -> T) {
             cell.ne = tempCells[cell.position.ne()]
             cell.sw = tempCells[cell.position.sw()]
             cell.se = tempCells[cell.position.se()]
+
+            cell.nIndex = cell.n?.index
+            cell.sIndex = cell.s?.index
+            cell.eIndex = cell.e?.index
+            cell.wIndex = cell.w?.index
+            cell.nwIndex = cell.nw?.index
+            cell.neIndex = cell.ne?.index
+            cell.swIndex = cell.sw?.index
+            cell.seIndex = cell.se?.index
         }
 
         return tempCells
@@ -425,6 +489,11 @@ class Grid<T : Cell<T>>(builder: Builder, cellFactory: (Char, Position) -> T) {
     fun getCell(x: Int, y: Int): T? {
         return cellMap[Position(x, y)]
     }
+
+    /**
+     * Returns the cell at the given index.
+     */
+    fun getCell(index: Int): T? = cellList.getOrNull(index)
 
     /**
      * Returns the cell at the given position.
