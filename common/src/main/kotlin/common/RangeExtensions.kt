@@ -5,18 +5,18 @@ import kotlin.math.min
 
 /**
  * Find middle value of the range.
- * In case of even number of items, returns lower one.
+ * In case of even number of items, returns lower one  (also for negative numbers).
  */
 fun IntRange.midValue(): Int {
-    return (this.last + this.first) / 2
+    return (this.first and this.last) + ((this.first xor this.last) shr 1)
 }
 
 /**
  * Find middle value of the range.
- * In case of even number of items, returns lower one.
+ * In case of even number of items, returns lower one (also for negative numbers).
  */
 fun LongRange.midValue(): Long {
-    return (this.last + this.first) / 2L
+    return (this.first and this.last) + ((this.first xor this.last) shr 1)
 }
 
 /**
@@ -71,7 +71,9 @@ fun LongRange.intersection(other: LongRange): LongRange {
  * @return true if they can be merged; otherwise false
  */
 fun LongRange.canBeMergedIntoSingleRange(other: LongRange): Boolean {
-    return this.hasIntersection(other) || this.last + 1 == other.first || other.last + 1 == this.first
+    return this.hasIntersection(other) ||
+        (this.last != Long.MAX_VALUE && this.last + 1 == other.first) ||
+        (other.last != Long.MAX_VALUE && other.last + 1 == this.first)
 }
 
 /**
@@ -100,31 +102,32 @@ fun LongRange.combine(other: LongRange): List<LongRange> {
  * Combines this range with list of other ranges
  */
 fun LongRange.combine(others: List<LongRange>): List<LongRange> {
-    return others.fold(listOf(this)) { acc, next -> acc.flatMap { it.combine(next) }.merge() }
+    return (listOf(this) + others).merge()
 }
 
 /**
  * Merges overlapping or contiguous ranges in the list
  */
 fun List<LongRange>.merge(): List<LongRange> {
-    if (this.size < 2)
-        return this
+    if (this.isEmpty()) return emptyList()
+    if (this.size < 2) return this
 
-    val merged = mutableListOf<LongRange>()
-    for (nextRange in this) {
-        var toAdd = nextRange
-        val toRemove = mutableListOf<LongRange>()
-        for (existing in merged) {
-            existing.tryMergeIntoSingleRange(toAdd)?.let {
-                toAdd = it
-                toRemove.add(existing)
+    val sorted = this.sortedBy { it.first }
+
+    return buildList {
+        var current = sorted.first()
+
+        for (next in sorted.drop(1)) {
+            if (current.last == Long.MAX_VALUE || next.first <= current.last + 1) {
+                current = current.first..maxOf(current.last, next.last)
+            } else {
+                add(current)
+                current = next
             }
         }
-        merged.removeAll(toRemove)
-        merged.add(toAdd)
-    }
 
-    return merged
+        add(current)
+    }
 }
 
 /**
